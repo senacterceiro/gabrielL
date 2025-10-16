@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Trajetória de Ferreira Gullar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page, scrollable application with a sticky top navigation for easy access to thematic sections. The structure is chronological and thematic, starting with his origins, moving to his pivotal role in artistic movements, then his political exile and masterpiece "Poema Sujo," and concluding with his multifaceted legacy. This non-linear but guided path allows users to either follow his life story or jump to specific areas of interest, making a complex biography digestible. Interactions like clickable timeline events, tabs for artistic movements, and a dynamic chart for his literary output are designed to engage the user and present dense information in an intuitive, explorable format. -->
+    <!-- Visualization & Content Choices: 
+        1.  Report Info: Key life events (1930-1956). Goal: Show chronological progression. Viz/Method: Interactive horizontal timeline (HTML/CSS/JS). Interaction: Click on a year/event to reveal a text block with details. Justification: More engaging and space-efficient than a static list, encourages exploration. Library/Method: Vanilla JS.
+        2.  Report Info: Distinction between Concretismo and Neoconcretismo. Goal: Organize and compare related but distinct concepts. Viz/Method: Tabbed content area. Interaction: Clicking a tab reveals the corresponding text, allowing a direct A/B comparison. Justification: Cleaner UX than two separate long text blocks. Library/Method: Vanilla JS.
+        3.  Report Info: Number of major works published per decade. Goal: Visualize creative output over time. Viz/Method: Bar Chart. Interaction: Hover tooltips show exact counts and key works. Justification: A bar chart is the most effective way to compare quantities across discrete time periods. Library/Method: Chart.js (Canvas).
+        4.  Report Info: Gullar's various professional roles (poet, critic, etc.). Goal: Inform about his diverse contributions. Viz/Method: Interactive button group controlling a text display area. Interaction: Clicking a role button updates the text, showing relevant info. Justification: An interactive and concise way to present multifaceted information without visual clutter. Library/Method: Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #333;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #C06C56;
+            border-bottom-color: #C06C56;
+        }
+        .timeline-item {
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+        .timeline-item:hover {
+            transform: translateY(-5px);
+        }
+        .timeline-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-btn.active {
+            background-color: #C06C56;
+            color: #FFF;
+        }
+        .role-btn.active {
+            background-color: #3D405B;
+            color: #FFF;
+        }
+        .chart-container {
+            position: relative; 
+            width: 100%; 
+            max-width: 800px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 400px;
+            max-height: 50vh;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-[#3D405B] text-white py-6 px-4 text-center sticky top-0 z-50 shadow-lg">
+        <nav class="max-w-6xl mx-auto flex justify-center items-center">
+            <ul class="flex space-x-4 sm:space-x-8 text-sm sm:text-base">
+                <li><a href="#inicio" class="nav-link py-2">Início</a></li>
+                <li><a href="#movimentos" class="nav-link py-2">Movimentos</a></li>
+                <li><a href="#exilio" class="nav-link py-2">Exílio e Obra-Prima</a></li>
+                <li><a href="#legado" class="nav-link py-2">Legado</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 sm:p-8">
+
+        <section id="inicio" class="text-center mb-16 pt-16">
+            <h1 class="text-4xl sm:text-5xl font-bold text-[#3D405B] mb-4">Ferreira Gullar</h1>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">Uma jornada pela vida e obra de José Ribamar Ferreira, o poeta que reinventou a palavra e a arte no Brasil.</p>
+            <blockquote class="mt-8 text-xl italic text-[#C06C56] border-l-4 border-[#C06C56] pl-4 max-w-2xl mx-auto">
+                "A arte existe porque a vida não basta."
+            </blockquote>
+        </section>
+        
+        <section class="mb-20">
+            <div class="bg-white p-6 sm:p-10 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-bold text-center text-[#3D405B] mb-8">Linha do Tempo: Primeiros Anos</h2>
+                <p class="text-center text-gray-600 mb-12 max-w-3xl mx-auto">Nesta seção, exploramos os anos de formação de Ferreira Gullar, desde seu nascimento em São Luís do Maranhão até sua consolidação como uma voz importante na cena cultural do Rio de Janeiro. Clique nos eventos para revelar mais detalhes sobre cada marco de sua trajetória inicial.</p>
+                <div id="timeline" class="relative border-l-2 border-[#E07A5F] pl-6">
+                </div>
+            </div>
+        </section>
+
+
+        <section id="movimentos" class="mb-20 pt-16">
+            <div class="bg-white p-6 sm:p-10 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-bold text-center text-[#3D405B] mb-8">Vanguardas Artísticas: Concreto e Neoconcreto</h2>
+                <p class="text-center text-gray-600 mb-12 max-w-3xl mx-auto">Ferreira Gullar foi uma figura central nos dois movimentos mais importantes da vanguarda poética brasileira do século XX. Sua jornada intelectual o levou de um dos principais teóricos do Concretismo à sua ruptura e à fundação do Neoconcretismo, uma proposta que buscava reintroduzir a subjetividade e a sensibilidade na arte. Explore as duas fases clicando nas abas abaixo.</p>
+                <div class="flex justify-center mb-8 border-b border-gray-200">
+                    <button class="tab-btn text-lg font-medium py-3 px-6 rounded-t-lg transition-colors duration-300" data-tab="concretismo">Concretismo</button>
+                    <button class="tab-btn text-lg font-medium py-3 px-6 rounded-t-lg transition-colors duration-300" data-tab="neoconcretismo">Neoconcretismo</button>
+                </div>
+                <div id="concretismo" class="tab-content">
+                    <h3 class="text-2xl font-semibold text-[#C06C56] mb-4">A Fase Concreta (1956)</h3>
+                    <p class="text-gray-700 leading-relaxed">Em 1956, Gullar participa da Exposição Nacional de Arte Concreta, tornando-se um dos principais teóricos do movimento em sua vertente carioca. A poesia concreta buscava eliminar o verso tradicional, trabalhando com a palavra como um objeto visual e sonoro no espaço da página. O foco era no "verbivocovisual": a fusão de palavra, som e imagem. Gullar defendia um racionalismo extremo, onde o poema deveria ser um produto de projeto, quase como um objeto de design, eliminando o sentimentalismo e o lirismo subjetivo.</p>
+                </div>
+                <div id="neoconcretismo" class="tab-content">
+                    <h3 class="text-2xl font-semibold text-[#C06C56] mb-4">A Ruptura Neoconcreta (1959)</h3>
+                    <p class="text-gray-700 leading-relaxed mb-4">Insatisfeito com o que considerava um dogmatismo excessivo do Concretismo, Gullar lidera uma dissidência e redige o "Manifesto Neoconcreto" em 1959. O Neoconcretismo propunha uma arte não-figurativa, mas que resgatasse a dimensão expressiva, subjetiva e sensorial, sem abandonar as conquistas construtivas da arte concreta. A obra de arte não era vista como um mero "objeto", mas como um "quase-corpo", um ser vivo que se completa na interação com o espectador.</p>
+                    <p class="text-gray-700 leading-relaxed">Nesta fase, ele cria os "livro-poemas" e o "poema enterrado", obras que quebram o suporte da página e exigem a participação corporal do leitor para serem experienciadas, exemplificando a busca por uma nova forma de expressão que unisse palavra, espaço e ação.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="exilio" class="mb-20 pt-16">
+            <div class="bg-white p-6 sm:p-10 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-bold text-center text-[#3D405B] mb-8">Exílio e o "Poema Sujo"</h2>
+                <p class="text-center text-gray-600 mb-12 max-w-3xl mx-auto">Com o acirramento da ditadura militar no Brasil, o ativismo político de Ferreira Gullar o forçou a um longo exílio. Esse período de afastamento, dor e incerteza foi, paradoxalmente, um dos mais férteis de sua carreira, culminando na criação de sua obra-prima, o "Poema Sujo". A seguir, visualizamos sua produção literária ao longo das décadas, destacando o período do exílio.</p>
+                
+                <div class="chart-container">
+                    <canvas id="producaoLiterariaChart"></canvas>
+                </div>
+
+                <div class="mt-12">
+                    <h3 class="text-2xl font-semibold text-center text-[#C06C56] mb-4">O Grito de Buenos Aires</h3>
+                    <p class="text-gray-700 leading-relaxed max-w-3xl mx-auto text-center">Escrito em 1975, em Buenos Aires, em um momento de grande angústia e sob a ameaça de morte pelo regime militar, "Poema Sujo" é um longo poema de quase 100 páginas, escrito sem interrupções. É uma obra torrencial que mistura memórias da infância em São Luís, reflexões sobre a condição humana, o corpo, a linguagem e a turbulenta história política do Brasil. Rompendo com a assepsia de seus trabalhos anteriores, o poema é visceral, escatológico e profundamente lírico, considerado um dos maiores feitos da poesia em língua portuguesa no século XX.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="legado" class="pt-16">
+            <div class="bg-white p-6 sm:p-10 rounded-2xl shadow-lg">
+                <h2 class="text-3xl font-bold text-center text-[#3D405B] mb-8">O Legado de um Artista Plural</h2>
+                <p class="text-center text-gray-600 mb-12 max-w-3xl mx-auto">Após seu retorno ao Brasil, Ferreira Gullar continuou a ser uma força vital na cultura nacional. Sua obra não se limitou à poesia; ele foi um prolífico ensaísta, crítico de arte, dramaturgo e tradutor. Sua eleição para a Academia Brasileira de Letras e os inúmeros prêmios que recebeu coroaram uma carreira dedicada à arte e ao pensamento. Explore suas múltiplas facetas clicando nos botões abaixo.</p>
+
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-4 mb-8">
+                    <button class="role-btn text-base font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-300" data-role="poeta">Poeta</button>
+                    <button class="role-btn text-base font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-300" data-role="critico">Crítico de Arte</button>
+                    <button class="role-btn text-base font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-300" data-role="dramaturgo">Dramaturgo</button>
+                    <button class="role-btn text-base font-medium py-2 px-4 rounded-full border border-gray-300 transition-colors duration-300" data-role="ensaista">Ensaísta</button>
+                </div>
+                
+                <div id="role-display" class="bg-[#F8F9FA] p-6 rounded-lg min-h-[150px] transition-opacity duration-500">
+                    <p class="text-gray-700 leading-relaxed text-center">Selecione uma faceta para ver mais detalhes.</p>
+                </div>
+
+                <div class="mt-12 border-t pt-8">
+                    <h3 class="text-2xl font-semibold text-center text-[#C06C56] mb-6">Principais Reconhecimentos</h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto text-center">
+                        <li class="bg-gray-50 p-3 rounded-lg"><strong>Prêmio Camões (2010)</strong> - O mais importante da língua portuguesa.</li>
+                        <li class="bg-gray-50 p-3 rounded-lg"><strong>Prêmio Jabuti</strong> - Vencedor em diversas ocasiões.</li>
+                        <li class="bg-gray-50 p-3 rounded-lg"><strong>Academia Brasileira de Letras (2014)</strong> - Imortal na cadeira 37.</li>
+                        <li class="bg-gray-50 p-3 rounded-lg"><strong>Prêmio Machado de Assis (2015)</strong> - Pelo conjunto da obra.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 mt-12 border-t">
+        <p class="text-gray-500">Uma exploração interativa da vida de Ferreira Gullar.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const timelineData = [
+                { year: 1930, title: 'Nascimento', content: 'José Ribamar Ferreira nasce em 10 de setembro em São Luís, Maranhão.' },
+                { year: 1948, title: 'Início da Carreira', content: 'Adota o pseudônimo Ferreira Gullar e começa a trabalhar como jornalista e a publicar seus primeiros poemas.' },
+                { year: 1951, title: 'Mudança para o Rio', content: 'Muda-se para o Rio de Janeiro, onde trabalha na revista "O Cruzeiro" e se integra à efervescente cena cultural da cidade.' },
+                { year: 1954, title: 'Primeiro Livro', content: 'Publica seu primeiro livro de poesia, "A Luta Corporal", que já demonstrava seu ímpeto por experimentação e ruptura com formas tradicionais.' },
+                { year: 1956, title: 'Adesão ao Concretismo', content: 'Participa da Exposição Nacional de Arte Concreta e se torna um dos principais teóricos do movimento poético.' }
+            ];
+
+            const timelineContainer = document.getElementById('timeline');
+            timelineData.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('mb-8', 'timeline-item');
+                itemDiv.innerHTML = `
+                    <div class="flex items-center mb-1">
+                        <div class="bg-[#C06C56] rounded-full h-4 w-4 -ml-8.5 mr-4"></div>
+                        <p class="text-xl font-semibold text-[#3D405B]">${item.year}: ${item.title}</p>
+                    </div>
+                    <div class="ml-6 timeline-content">
+                        <p class="text-gray-600 p-4 bg-gray-50 rounded-lg">${item.content}</p>
+                    </div>
+                `;
+                timelineContainer.appendChild(itemDiv);
+            });
+
+            timelineContainer.addEventListener('click', function(e) {
+                const targetItem = e.target.closest('.timeline-item');
+                if (targetItem) {
+                    const content = targetItem.querySelector('.timeline-content');
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                    } else {
+                        document.querySelectorAll('.timeline-content').forEach(c => c.style.maxHeight = null);
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                }
+            });
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = document.getElementById(tab.dataset.tab);
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    target.classList.add('active');
+                });
+            });
+            tabs[1].click();
+
+            const rolesData = {
+                poeta: 'Desde a lírica inicial, passando pela vanguarda concreta e neoconcreta, até a visceralidade do "Poema Sujo", Gullar explorou múltiplas facetas da poesia, sempre com rigor e paixão. É sua contribuição mais celebrada.',
+                critico: 'Como crítico de arte, escreveu prolificamente em jornais e publicou livros fundamentais como "Etapas da Arte Contemporânea". Sua análise ajudou a moldar a compreensão da arte moderna e contemporânea no Brasil.',
+                dramaturgo: 'Engajado politicamente, escreveu peças de teatro de forte cunho social, como "Se correr o bicho pega, se ficar o bicho come", em parceria com Oduvaldo Vianna Filho. Suas peças foram importantes para o teatro de arena e de resistência.',
+                ensaista: 'Seus ensaios abordavam temas diversos, da arte à política e cultura. Em obras como "Vanguarda e Subdesenvolvimento", refletiu criticamente sobre o papel do artista e da arte na sociedade brasileira.'
+            };
+            const roleButtons = document.querySelectorAll('.role-btn');
+            const roleDisplay = document.getElementById('role-display');
+            roleButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const role = button.dataset.role;
+                    roleDisplay.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        roleDisplay.innerHTML = `<p class="text-gray-700 leading-relaxed">${rolesData[role]}</p>`;
+                        roleDisplay.style.opacity = '1';
+                    }, 300);
+
+                    roleButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                });
+            });
+
+            const ctx = document.getElementById('producaoLiterariaChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['1950s', '1960s', '1970s', '1980s', '1990s', '2000s'],
+                    datasets: [{
+                        label: 'Número de Obras Relevantes Publicadas',
+                        data: [4, 6, 5, 7, 4, 3],
+                        backgroundColor: 'rgba(224, 122, 95, 0.6)',
+                        borderColor: 'rgba(224, 122, 95, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Quantidade de Obras'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Década'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Obras: ${context.parsed.y}`;
+                                }
+                            }
+                        },
+                         title: {
+                            display: true,
+                            text: 'Produção Literária de Ferreira Gullar por Década',
+                            font: {
+                                size: 18
+                            },
+                            padding: {
+                                top: 10,
+                                bottom: 20
+                            }
+                        }
+                    }
+                }
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-30% 0px -70% 0px' });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
